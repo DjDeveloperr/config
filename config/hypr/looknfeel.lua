@@ -165,11 +165,11 @@ o.window("^lyra$", {
   no_blur = true,
 })
 
--- Real-time 240 Hz Liquid Glass Dew sidebar & popovers: libglass_hypr.so renders
+-- Real-time 240 Hz Liquid Glass Cirrus sidebar & popovers: libglass_hypr.so renders
 -- uniform-tint GPU optical frost + gentle outer refraction directly behind
--- Dew's transparent sidebar & popovers while the web viewport remains 100% opaque.
-o.window("^(dev\\.djdeveloperr\\.Dew|com\\.doublone\\.Orion)(\\.native)?$", {
-  name = "dew-liquid-glass",
+-- Cirrus's transparent sidebar & popovers while the web viewport remains 100% opaque.
+o.window("^(dev\\.djdeveloperr\\.(Cirrus|Dew)|com\\.doublone\\.Orion)(\\.native)?$", {
+  name = "cirrus-liquid-glass",
   opaque = false,
   opacity = "1 override 1 override 1 override",
   no_blur = true,

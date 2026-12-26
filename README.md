@@ -6,8 +6,10 @@ Personal **Omarchy / Hyprland** desktop configuration — tuned for a 4K 240 Hz 
 
 The custom compositor engines, font stack, and native apps referenced by these configs live in their own repositories:
 
+- **[hyprland-enhancements](https://github.com/DjDeveloperr/hyprland-enhancements)** — Aquamarine & Hyprland patches for Retina-style 2× supersampled fractional scaling (hardware KMS plane scaler + 2-pass GPU shader) and macOS-style trackpad gesture physics.
 - **[libglass](https://github.com/DjDeveloperr/libglass)** — Real-time 240 Hz Liquid Glass compositor plugin for Hyprland (`libglass_hypr.so`), SHM SDK, and wgpu toolkit (powers Quickshell surfaces, `foot`, Spotlight, Dew, Lyra, and OSD).
 - **[clearstem](https://github.com/aurora-silicon/clearstem)** — Compositor-agnostic macOS CoreText-style text rendering (`freetype2-macos`, `cairo-macos`, `gtk4-clearstem`).
+- **[kineticd](https://github.com/aurora-silicon/kineticd)** — Clean-room Rust daemon implementing smooth sigmoid pointer & scroll input physics.
 - **[spotlight-rs](https://github.com/DjDeveloperr/spotlight-rs)** — Native Wayland GPU Spotlight launcher (`Cmd+Space`).
 - **[dew](https://github.com/DjDeveloperr/dew)** — Liquid Glass WebKit browser with native iCloud Keychain & Passkeys.
 - **[lyra](https://github.com/DjDeveloperr/lyra)** — Native Rust Apple Music client (Hi-Res Lossless) + Spotlight provider.

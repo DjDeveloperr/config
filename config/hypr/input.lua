@@ -88,7 +88,7 @@ local function active_window_is_browser()
   end
 
   local class = tostring(window.class or window.initialClass or window.initial_class or ""):lower()
-  return class:match("chrome") ~= nil or class:match("chromium") ~= nil or class:match("orion") ~= nil or class:match("dew") ~= nil
+  return class:match("chrome") ~= nil or class:match("chromium") ~= nil or class:match("orion") ~= nil or class:match("dew") ~= nil or class:match("cirrus") ~= nil
 end
 
 local function send_browser_tab(mods)

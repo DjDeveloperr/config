@@ -40,6 +40,16 @@ o.window("org.omarchy.about", { size = { 920, 560 } })
 o.window("stremio", { idle_inhibit = "fullscreen" })
 o.window("kodi", { idle_inhibit = "fullscreen" })
 
+-- Lyra floating transparent lyrics overlay: floats above everything across all workspaces.
+o.window({ class = "^lyra$", title = "^Lyra Lyrics$" }, {
+  float = true,
+  pin = true,
+  border_size = 0,
+  no_shadow = true,
+  no_blur = true,
+  no_initial_focus = true,
+})
+
 -- System-wide macOS-like FreeType stem darkening & smooth contrast curve
 hl.env("FREETYPE_PROPERTIES", "cff:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0 autofitter:no-stem-darkening=0 cff:darkening-parameters=500,325,1000,250,1667,200,2333,0 autofitter:darkening-parameters=500,325,1000,250,1667,200,2333,0")
 hl.env("FREETYPE_MACOS_DARKEN", "1.0")
