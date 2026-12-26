@@ -28,8 +28,8 @@ FILES=(
   ".config/omarchy/hooks/theme-set.d/10-owe-sync|config/omarchy/hooks/theme-set.d/10-owe-sync"
 
   # Quickshell OLED blackout overlay
-  ".config/quickshell/omadora-blackout/shell.qml|config/quickshell/omadora-blackout/shell.qml"
-  ".config/quickshell/omadora-blackout/blackout.frag|config/quickshell/omadora-blackout/blackout.frag"
+  ".config/quickshell/omarchy-blackout/shell.qml|config/quickshell/omarchy-blackout/shell.qml"
+  ".config/quickshell/omarchy-blackout/blackout.frag|config/quickshell/omarchy-blackout/blackout.frag"
 
   # Terminal, fonts, Clearstem env, GTK, Fastfetch, Starship
   ".config/foot/foot.ini|config/foot/foot.ini"
@@ -57,8 +57,8 @@ FILES=(
   ".config/systemd/user/spotlight.service|config/systemd/user/spotlight.service"
 
   # Custom helper scripts
-  ".local/bin/omadora-black-overlay|local/bin/omadora-black-overlay"
-  ".local/bin/omadora-toggle-layout|local/bin/omadora-toggle-layout"
+  ".local/bin/omarchy-black-overlay|local/bin/omarchy-black-overlay"
+  ".local/bin/omarchy-toggle-layout|local/bin/omarchy-toggle-layout"
   ".local/bin/omarchy-menu-keybindings-mac|local/bin/omarchy-menu-keybindings-mac"
   ".local/libexec/pc-display-idle-lights|local/libexec/pc-display-idle-lights"
 

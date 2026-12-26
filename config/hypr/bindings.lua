@@ -72,7 +72,7 @@ hl.unbind("SUPER + SHIFT + O")
 o.bind(
   "SUPER + SHIFT + O",
   "Toggle black overlay on all displays",
-  os.getenv("HOME") .. "/.local/bin/omadora-black-overlay",
+  os.getenv("HOME") .. "/.local/bin/omarchy-black-overlay",
   { locked = true }
 )
 
@@ -237,7 +237,7 @@ o.bind(
 )
 -- This conflicts with Omarchy's built-in "move window to scratchpad" binding.
 hl.unbind("SUPER + ALT + S")
-o.bind("SUPER + ALT + S", "Toggle scrolling layout", os.getenv("HOME") .. "/.local/bin/omadora-toggle-layout")
+o.bind("SUPER + ALT + S", "Toggle scrolling layout", os.getenv("HOME") .. "/.local/bin/omarchy-toggle-layout")
 o.bind("SUPER + F", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
 o.bind("SUPER + SHIFT + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind(

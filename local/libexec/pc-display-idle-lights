@@ -12,8 +12,8 @@ exec 9>"$XDG_RUNTIME_DIR/pc-display-idle-lights.lock"
 if [[ ${2:-} != --lighting-only ]]; then
     /usr/bin/hyprctl eval "hl.dispatch(hl.dsp.dpms({action = \"$1\"}))"
 fi
-if [[ -r "$XDG_RUNTIME_DIR/omadora-blackout.state" ]] &&
-   [[ "$(<"$XDG_RUNTIME_DIR/omadora-blackout.state")" == on ]]; then
+if [[ -r "$XDG_RUNTIME_DIR/omarchy-blackout.state" ]] &&
+   [[ "$(<"$XDG_RUNTIME_DIR/omarchy-blackout.state")" == on ]]; then
     color=000000
 fi
 QT_QPA_PLATFORM=offscreen /usr/bin/openrgb --noautoconnect --device 'B850M C' --mode Direct --color "$color"

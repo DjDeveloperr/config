@@ -2,19 +2,19 @@
 set -euo pipefail
 
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}"
-state_file="$runtime_dir/omadora-blackout.state"
-manual_file="$runtime_dir/omadora-blackout.manual"
-idle_file="$runtime_dir/omadora-blackout.idle"
-defer_pid_file="$runtime_dir/omadora-blackout.defer.pid"
-wake_pid_file="$runtime_dir/omadora-blackout.wake.pid"
-lock_file="$runtime_dir/omadora-blackout.lock"
+state_file="$runtime_dir/omarchy-blackout.state"
+manual_file="$runtime_dir/omarchy-blackout.manual"
+idle_file="$runtime_dir/omarchy-blackout.idle"
+defer_pid_file="$runtime_dir/omarchy-blackout.defer.pid"
+wake_pid_file="$runtime_dir/omarchy-blackout.wake.pid"
+lock_file="$runtime_dir/omarchy-blackout.lock"
 
-config_path="$HOME/.config/quickshell/omadora-blackout/shell.qml"
-shader_path="$HOME/.config/quickshell/omadora-blackout/blackout.frag"
+config_path="$HOME/.config/quickshell/omarchy-blackout/shell.qml"
+shader_path="$HOME/.config/quickshell/omarchy-blackout/blackout.frag"
 stay_awake_file="$HOME/.local/state/omarchy/indicators/stay-awake"
 lights_helper="$HOME/.local/libexec/pc-display-idle-lights"
 swayidle_bin="$HOME/.local/libexec/swayidle"
-idle_defer_grace="${OMADORA_IDLE_DEFER_GRACE:-180}"
+idle_defer_grace="${OMARCHY_IDLE_DEFER_GRACE:-180}"
 
 cmd="${1:-toggle}"
 
@@ -59,7 +59,7 @@ start_wake_watcher() {
 
 ensure_qs_running() {
   if ! qs list --all 2>/dev/null | grep -Fq "$config_path"; then
-    QT_QUICK_BACKEND=software qs -c omadora-blackout -d 8>&- </dev/null >/dev/null 2>&1
+    QT_QUICK_BACKEND=software qs -c omarchy-blackout -d 8>&- </dev/null >/dev/null 2>&1
     local i
     for (( i = 0; i < 20; i++ )); do
       if qs list --all 2>/dev/null | grep -Fq "$config_path"; then
@@ -94,9 +94,9 @@ engage_blackout_locked() {
   printf 'on\n' > "$state_file"
   hyprctl eval 'hl.config({ cursor = { invisible = true } })' >/dev/null 2>&1 || true
   if [[ "$mode" == "idle" ]]; then
-    qs ipc -c omadora-blackout call blackout idleOn >/dev/null 2>&1 || true
+    qs ipc -c omarchy-blackout call blackout idleOn >/dev/null 2>&1 || true
   else
-    qs ipc -c omadora-blackout call blackout on >/dev/null 2>&1 || true
+    qs ipc -c omarchy-blackout call blackout on >/dev/null 2>&1 || true
   fi
   set_case_lights off
 }
@@ -106,7 +106,7 @@ disengage_blackout_locked() {
   printf 'off\n' > "$state_file"
   clear_shader_and_cursor
   if qs list --all 2>/dev/null | grep -Fq "$config_path"; then
-    qs ipc -c omadora-blackout call blackout off >/dev/null 2>&1 || true
+    qs ipc -c omarchy-blackout call blackout off >/dev/null 2>&1 || true
   fi
   # Keep case lights consistent with DPMS state.
   if hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus)' >/dev/null 2>&1; then

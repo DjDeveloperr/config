@@ -24,7 +24,7 @@ The custom compositor engines, font stack, and native apps referenced by these c
   - 4K 240 Hz 10-bit SDR + auto-HDR display setup (`monitors.lua`)
   - Plugin autoload for `libglass_hypr.so` and `hypr_workspace_clip.so` (`autostart.lua`)
 - `config/omarchy/` — Monochrome silver/white Matte Black theme (`themes/matte-black/`), Liquid Glass specular borders (`shell.toml`), bar layout (`shell.json`), menu extensions, and custom Quickshell plugins (`dj.osd`, `dj.pods`, `io.github.djdeveloperr.system-stats`).
-- `config/quickshell/omadora-blackout/` & `local/bin/omadora-black-overlay` — Instant-wake OLED blackout overlay (`Cmd+Shift+O` and 5-minute idle sleep) using an overlay surface + compositor screen shader + case lighting sync, with media/fullscreen playback detection so active movies/games aren't interrupted.
+- `config/quickshell/omarchy-blackout/` & `local/bin/omarchy-black-overlay` — Instant-wake OLED blackout overlay (`Cmd+Shift+O` and 5-minute idle sleep) using an overlay surface + compositor screen shader + case lighting sync, with media/fullscreen playback detection so active movies/games aren't interrupted.
 - `config/fontconfig/`, `config/environment.d/`, `config/gtk-{3.0,4.0}/` — Hintless grayscale AA (`Inter` / `Source Serif 4` / `GeistMono Nerd Font`) paired with Clearstem.
 - `config/foot/foot.ini` — Transparent `foot` config backed by `libglass`.
 - `config/pipewire/filter-chain.conf.d/` — Convolver FIR profile matching Sony WH-1000XM5 (3.5 mm analog) to an AirPods Max target curve.

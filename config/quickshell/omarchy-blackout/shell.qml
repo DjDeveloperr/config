@@ -44,12 +44,12 @@ Scope {
 
     Process {
         id: shaderApplyProc
-        command: [Quickshell.env("HOME") + "/.local/bin/omadora-black-overlay", "apply-shader"]
+        command: [Quickshell.env("HOME") + "/.local/bin/omarchy-black-overlay", "apply-shader"]
     }
 
     Process {
         id: wakeProc
-        command: [Quickshell.env("HOME") + "/.local/bin/omadora-black-overlay", "off"]
+        command: [Quickshell.env("HOME") + "/.local/bin/omarchy-black-overlay", "off"]
     }
 
     function requestWake(): void {
@@ -83,7 +83,7 @@ Scope {
             surfaceFormat.opaque: false
             mask: (root.active && root.captureInput) ? null : emptyRegion
 
-            WlrLayershell.namespace: "omadora-blackout"
+            WlrLayershell.namespace: "omarchy-blackout"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: (root.active && root.captureInput)
