@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+layout=$(hyprctl getoption general:layout | awk -F': ' '/^str:/ { print $2; exit }')
+
+if [[ "$layout" == "scrolling" ]]; then
+  hyprctl eval 'hl.config({ general = { layout = "dwindle" } })'
+else
+  hyprctl eval 'hl.config({ general = { layout = "scrolling" }, scrolling = { column_width = 0.6, focus_fit_method = 0 } })'
+fi

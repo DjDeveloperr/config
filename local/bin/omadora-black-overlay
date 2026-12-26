@@ -1,0 +1,301 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}"
+state_file="$runtime_dir/omadora-blackout.state"
+manual_file="$runtime_dir/omadora-blackout.manual"
+idle_file="$runtime_dir/omadora-blackout.idle"
+defer_pid_file="$runtime_dir/omadora-blackout.defer.pid"
+wake_pid_file="$runtime_dir/omadora-blackout.wake.pid"
+lock_file="$runtime_dir/omadora-blackout.lock"
+
+config_path="$HOME/.config/quickshell/omadora-blackout/shell.qml"
+shader_path="$HOME/.config/quickshell/omadora-blackout/blackout.frag"
+stay_awake_file="$HOME/.local/state/omarchy/indicators/stay-awake"
+lights_helper="$HOME/.local/libexec/pc-display-idle-lights"
+swayidle_bin="$HOME/.local/libexec/swayidle"
+idle_defer_grace="${OMADORA_IDLE_DEFER_GRACE:-180}"
+
+cmd="${1:-toggle}"
+
+read_flag() {
+  local f="$1"
+  if [[ -r "$f" ]] && [[ "$(<"$f")" == "on" ]]; then
+    printf 'on'
+  else
+    printf 'off'
+  fi
+}
+
+kill_pid_file() {
+  local f="$1"
+  if [[ -r "$f" ]]; then
+    local pid
+    pid="$(<"$f")"
+    rm -f "$f"
+    if [[ "$pid" =~ ^[0-9]+$ ]] && (( pid != $$ )); then
+      kill "$pid" 2>/dev/null || true
+    fi
+  fi
+}
+
+kill_deferred_watcher() {
+  kill_pid_file "$defer_pid_file"
+}
+
+kill_wake_watcher() {
+  kill_pid_file "$wake_pid_file"
+}
+
+start_wake_watcher() {
+  kill_wake_watcher
+  [[ -x "$swayidle_bin" ]] || return 0
+  # Compositor-level fallback so any input wakes fake screen-off even if
+  # another overlay (e.g. polkit) steals keyboard/pointer focus.
+  nohup "$swayidle_bin" -w timeout 1 "true" resume "$0 off" \
+    8>&- </dev/null >/dev/null 2>&1 &
+  printf '%s\n' "$!" > "$wake_pid_file"
+}
+
+ensure_qs_running() {
+  if ! qs list --all 2>/dev/null | grep -Fq "$config_path"; then
+    QT_QUICK_BACKEND=software qs -c omadora-blackout -d 8>&- </dev/null >/dev/null 2>&1
+    local i
+    for (( i = 0; i < 20; i++ )); do
+      if qs list --all 2>/dev/null | grep -Fq "$config_path"; then
+        sleep 0.12
+        break
+      fi
+      sleep 0.05
+    done
+  fi
+}
+
+set_case_lights() {
+  local mode="$1"
+  [[ -x "$lights_helper" ]] || return 0
+  # Run asynchronously (helper uses its own flock) so wake is instant.
+  "$lights_helper" "$mode" --lighting-only 8>&- </dev/null >/dev/null 2>&1 &
+}
+
+clear_shader_and_cursor() {
+  hyprctl eval 'hl.config({ decoration = { screen_shader = "" }, cursor = { invisible = false } })' >/dev/null 2>&1 || true
+}
+
+apply_shader_locked() {
+  if [[ "$(read_flag "$state_file")" == "on" ]] && [[ -r "$shader_path" ]]; then
+    hyprctl eval "hl.config({ decoration = { screen_shader = \"$shader_path\" } })" >/dev/null 2>&1 || true
+  fi
+}
+
+engage_blackout_locked() {
+  local mode="$1" # idle | persistent
+  ensure_qs_running
+  printf 'on\n' > "$state_file"
+  hyprctl eval 'hl.config({ cursor = { invisible = true } })' >/dev/null 2>&1 || true
+  if [[ "$mode" == "idle" ]]; then
+    qs ipc -c omadora-blackout call blackout idleOn >/dev/null 2>&1 || true
+  else
+    qs ipc -c omadora-blackout call blackout on >/dev/null 2>&1 || true
+  fi
+  set_case_lights off
+}
+
+disengage_blackout_locked() {
+  kill_wake_watcher
+  printf 'off\n' > "$state_file"
+  clear_shader_and_cursor
+  if qs list --all 2>/dev/null | grep -Fq "$config_path"; then
+    qs ipc -c omadora-blackout call blackout off >/dev/null 2>&1 || true
+  fi
+  # Keep case lights consistent with DPMS state.
+  if hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus)' >/dev/null 2>&1; then
+    set_case_lights on
+  else
+    set_case_lights off
+  fi
+}
+
+idle_is_inhibited() {
+  # 1. Omarchy "Stay Awake" indicator.
+  if [[ -f "$stay_awake_file" ]]; then
+    return 0
+  fi
+
+  # 2. systemd-logind idle block inhibitor (ignore sleep-only inhibitors like Lyra music).
+  local block_inhibited
+  block_inhibited="$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager BlockInhibited 2>/dev/null || true)"
+  if [[ "$block_inhibited" == *idle* ]]; then
+    return 0
+  fi
+
+  # 3. Active fullscreen game or dedicated streaming/theater app (NOT generic
+  #    browsers, so a static or paused fullscreen browser tab never keeps the
+  #    OLED on overnight).
+  if hyprctl clients -j 2>/dev/null | jq -e '
+    any(.[];
+      ((.fullscreen // 0) != 0 or (.fullscreenClient // 0) != 0)
+      and (
+        ((.class // "") + " " + (.initialClass // ""))
+        | test("steam|gamescope|moonlight|geforcenow|retroarch|stremio|kodi"; "i")
+      )
+    )
+  ' >/dev/null 2>&1; then
+    return 0
+  fi
+
+  # 4. Active uncorked, unmuted audio from a video player or browser (covers
+  #    both fullscreen and windowed movies/YouTube in Dew/Orion/Chrome/mpv/VLC,
+  #    while ignoring muted/paused tabs and music-only apps like Lyra).
+  if command -v pactl >/dev/null 2>&1; then
+    if pactl list sink-inputs 2>/dev/null | awk '
+      function check() {
+        if (in_block && corked == "no" && muted == "no") {
+          info = tolower(app " " bin " " media)
+          if (info ~ /(webkit|orion|dew|chrom|firefox|brave|zen|librewolf|mpv|vlc|stremio|kodi|celluloid|totem|jellyfin|plex|ffplay|obs|haruna|smplayer|gstreamer)/) {
+            found = 1
+          }
+        }
+      }
+      /^Sink Input #/ {
+        check()
+        in_block = 1; corked = "yes"; muted = "yes"; app = ""; bin = ""; media = ""
+        next
+      }
+      /^[[:space:]]*Corked:[[:space:]]*/ {
+        corked = tolower($2)
+        next
+      }
+      /^[[:space:]]*Mute:[[:space:]]*/ {
+        muted = tolower($2)
+        next
+      }
+      /application\.name = / { app = $0; next }
+      /application\.process\.binary = / { bin = $0; next }
+      /media\.name = / { media = $0; next }
+      END {
+        check()
+        exit (found ? 0 : 1)
+      }
+    '; then
+      return 0
+    fi
+  fi
+
+  return 1
+}
+
+# Internal detached loop: waits while idle-deferred until media/inhibitors stop
+# for $idle_defer_grace seconds, then triggers idle blackout. Killed immediately
+# by idle-off on any user activity.
+if [[ "$cmd" == "__idle-defer-loop" ]]; then
+  quiet_for=0
+  interval=15
+  while true; do
+    sleep "$interval"
+    if [[ ! -r "$defer_pid_file" ]] || [[ "$(<"$defer_pid_file")" != "$$" ]]; then
+      exit 0
+    fi
+    if idle_is_inhibited; then
+      quiet_for=0
+    else
+      (( quiet_for += interval ))
+      if (( quiet_for >= idle_defer_grace )); then
+        exec "$0" idle-on
+      fi
+    fi
+  done
+fi
+
+exec 8>"$lock_file"
+/usr/bin/flock -x 8
+
+case "$cmd" in
+  toggle)
+    kill_deferred_watcher
+    if [[ "$(read_flag "$state_file")" == "on" ]]; then
+      printf 'off\n' > "$manual_file"
+      printf 'off\n' > "$idle_file"
+      disengage_blackout_locked
+    else
+      # Fake screen-off: pure black above all else, wakes on any input (mouse/key/click)
+      # or Cmd+Shift+O again.
+      printf 'off\n' > "$manual_file"
+      printf 'on\n' > "$idle_file"
+      engage_blackout_locked idle
+      start_wake_watcher
+    fi
+    ;;
+
+  on)
+    # Persistent manual blackout (only Cmd+Shift+O / off dismisses it).
+    kill_deferred_watcher
+    kill_wake_watcher
+    printf 'on\n' > "$manual_file"
+    engage_blackout_locked persistent
+    ;;
+
+  off)
+    kill_deferred_watcher
+    printf 'off\n' > "$manual_file"
+    printf 'off\n' > "$idle_file"
+    disengage_blackout_locked
+    ;;
+
+  idle-on)
+    kill_deferred_watcher
+    if [[ "$(read_flag "$manual_file")" == "on" ]]; then
+      printf 'on\n' > "$idle_file"
+      exit 0
+    fi
+    if [[ "$(read_flag "$state_file")" == "on" ]]; then
+      printf 'on\n' > "$idle_file"
+      exit 0
+    fi
+    if idle_is_inhibited; then
+      nohup "$0" __idle-defer-loop 8>&- </dev/null >/dev/null 2>&1 &
+      printf '%s\n' "$!" > "$defer_pid_file"
+      exit 0
+    fi
+    printf 'on\n' > "$idle_file"
+    engage_blackout_locked idle
+    ;;
+
+  idle-now)
+    kill_deferred_watcher
+    printf 'off\n' > "$manual_file"
+    printf 'on\n' > "$idle_file"
+    engage_blackout_locked idle
+    start_wake_watcher
+    ;;
+
+  idle-off)
+    kill_deferred_watcher
+    was_idle="$(read_flag "$idle_file")"
+    printf 'off\n' > "$idle_file"
+    if [[ "$(read_flag "$manual_file")" == "on" ]]; then
+      exit 0
+    fi
+    if [[ "$was_idle" == "on" ]] || [[ "$(read_flag "$state_file")" == "on" ]]; then
+      disengage_blackout_locked
+    fi
+    ;;
+
+  apply-shader)
+    apply_shader_locked
+    ;;
+
+  status)
+    printf 'state=%s manual=%s idle=%s deferred=%s wake_watcher=%s\n' \
+      "$(read_flag "$state_file")" \
+      "$(read_flag "$manual_file")" \
+      "$(read_flag "$idle_file")" \
+      "$([[ -r "$defer_pid_file" ]] && echo yes || echo no)" \
+      "$([[ -r "$wake_pid_file" ]] && echo yes || echo no)"
+    ;;
+
+  *)
+    printf 'Usage: %s [toggle|on|off|idle-on|idle-now|idle-off|apply-shader|status]\n' "$0" >&2
+    exit 64
+    ;;
+esac

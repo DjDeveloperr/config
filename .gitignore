@@ -1,0 +1,25 @@
+# Backup and build artifacts
+*.bak
+*.bak.*
+*.orig
+*.tmp
+*.swp
+*.so
+*.o
+*.a
+__pycache__/
+*.pyc
+.DS_Store
+
+# Guard rails against ever committing sensitive files
+.env
+.env.*
+*secret*
+*token*
+*credential*
+*credstore*
+*.key
+*.pem
+*.age
+id_rsa*
+id_ed25519*

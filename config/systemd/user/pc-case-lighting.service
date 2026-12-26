@@ -1,0 +1,13 @@
+[Unit]
+Description=Apply cool-white lighting to the case and cooler
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=QT_QPA_PLATFORM=offscreen
+ExecStart=/usr/bin/openrgb --noautoconnect --device "B850M C" --mode Direct --color 606369
+
+[Install]
+WantedBy=graphical-session.target

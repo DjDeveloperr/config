@@ -1,0 +1,10 @@
+{
+  "system.screensaver": {"when": "false"},
+  "trigger.toggle.screensaver-on": {"when": "false"},
+  "trigger.toggle.screensaver-off": {"when": "false"},
+  "system.lock": {"when": "false"},
+  // BEGIN omarchy-mac-keybinding-menu
+  // Display MacBook modifier names in Learn -> Keybindings.
+  "learn.keybindings": {"icon":"","label":"Keybindings","action":"~/.local/bin/omarchy-menu-keybindings-mac"},
+  // END omarchy-mac-keybinding-menu
+}

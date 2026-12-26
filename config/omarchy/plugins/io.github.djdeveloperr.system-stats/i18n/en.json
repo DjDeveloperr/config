@@ -1,0 +1,8 @@
+{
+  "cpu": "CPU %1",
+  "gpu": "GPU %1",
+  "memory": "RAM %1  ·  Swap %2",
+  "network": "Network",
+  "nvme": "NVMe %1",
+  "swap.disabled": "disabled"
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=OLED blackout display sleep and case lights on demand
+After=wayland-session-waitenv.service
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=%h/.local/libexec/swayidle -w timeout 1 "%h/.local/bin/omadora-black-overlay idle-now" resume "%h/.local/bin/omadora-black-overlay idle-off; /usr/bin/systemctl --user stop --no-block display-idle-now.service"
+ExecStopPost=-%h/.local/bin/omadora-black-overlay idle-off

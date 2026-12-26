@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.djdeveloperr.system-stats",
+  "name": "System Stats",
+  "version": "1.0.0",
+  "author": "DjDeveloperr",
+  "description": "Live system metrics for the Omarchy bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "System Stats",
+    "description": "CPU and GPU usage and temperature, NVMe temperature, memory, swap, and network activity",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

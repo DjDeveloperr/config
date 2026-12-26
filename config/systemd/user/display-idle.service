@@ -1,0 +1,13 @@
+[Unit]
+Description=Turn off displays after five minutes of inactivity
+After=wayland-session-waitenv.service
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+Restart=on-failure
+RestartSec=3s
+ExecStart=%h/.local/libexec/swayidle -w timeout 300 "/usr/bin/hyprctl eval 'hl.dispatch(hl.dsp.dpms({action = \"off\"}))'" resume "/usr/bin/hyprctl eval 'hl.dispatch(hl.dsp.dpms({action = \"on\"}))'"
+
+[Install]
+WantedBy=graphical-session.target
