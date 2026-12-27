@@ -156,10 +156,13 @@ PY
 
 install_omarchy_aurora() {
   echo "==> Setting up Omarchy Aurora (Hyprland + Quickshell) on Aurora ALARM (aarch64)"
-  if [[ ! -d "$OMARCHY_AURORA_DIR/.git" ]]; then
+  if ! command -v git >/dev/null 2>&1; then
+    run sudo pacman -S --noconfirm --needed git
+  fi
+  if [[ ! -f "$OMARCHY_AURORA_DIR/sources.lock.json" ]]; then
     run mkdir -p "$(dirname "$OMARCHY_AURORA_DIR")"
     run git clone --depth 1 https://github.com/aurora-silicon/omarchy-aurora.git "$OMARCHY_AURORA_DIR"
-  else
+  elif [[ -d "$OMARCHY_AURORA_DIR/.git" ]]; then
     run git -C "$OMARCHY_AURORA_DIR" pull --ff-only
   fi
 
