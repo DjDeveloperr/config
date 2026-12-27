@@ -103,7 +103,7 @@ remove_kde() {
   # Collect installed Plasma/KDE desktop packages while explicitly protecting
   # Qt/Wayland/Portal/PipeWire/Aurora/Hyprland dependencies.
   mapfile -t kde_pkgs < <(
-    pacman -Qq | grep -E '^(plasma-meta|plasma-|kde|kwin|kscreen|kactivitymanagerd|kinfocenter|kmenuedit|kpipewire|krdp|ksystemstats|kwayland-integration|layer-shell-qt|libkscreen|libksysguard|milou|ocean-sound-theme|oxygen-sounds|powerdevil|print-manager|qqc2-breeze-style|sddm-kcm|spectacle|systemsettings|xdg-desktop-portal-kde|bluedevil|breeze|breeze-gtk|discover|dolphin|drkonqi|flatpak-kcm|kate|konsole|ark|gwenview|okular|baloo-widgets)$' || true
+    pacman -Qq | grep -E '^(plasma-meta|plasma-.*|plasma5support|kde.*|kwin(-aurora)?|aurorae|kscreen.*|kactivitymanagerd|kinfocenter|kmenuedit|kpipewire|krdp|ksystemstats|kwayland.*|kdecoration|kglobalacceld|knighttime|ksshaskpass|kwallet-pam|kwrited|layer-shell-qt|libkscreen|libksysguard|libplasma|milou|ocean-sound-theme|oxygen.*|polkit-kde-agent|powerdevil|print-manager|qqc2-breeze-style|sddm.*|spectacle|systemsettings|xdg-desktop-portal-kde|bluedevil|breeze.*|discover|dolphin|drkonqi|flatpak-kcm|kate|konsole|ark|gwenview|okular|baloo-widgets|wacomtablet|kgamma)$' || true
   )
   if (( ${#kde_pkgs[@]} == 0 )); then
     echo "    No KDE Plasma packages installed."
