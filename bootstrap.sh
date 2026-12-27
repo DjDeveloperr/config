@@ -151,6 +151,7 @@ else:
     txt = txt.rstrip() + "\n" + block
 sys.stdout.write(txt)
 PY
+  sudo chmod 0644 "${conf}.new"
   sudo mv "${conf}.new" "$conf"
 }
 
