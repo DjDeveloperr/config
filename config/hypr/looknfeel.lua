@@ -131,6 +131,7 @@ o.window("^spotlight-rs$", {
   name = "spotlight-rs-window",
   float = true,
   pin = true,
+  ["hyprbars:no_bar"] = true,
   opaque = false,
   opacity = "1 override 1 override 1 override",
   border_size = 0,
