@@ -269,7 +269,7 @@ install_companions() {
 
 main() {
   echo "=== DjDeveloperr/config Bootstrap ==="
-  echo "Host: $(hostname) ($(uname -m)) | User: $(id -un) | Profile: $PROFILE | From-KDE: $FROM_KDE | Dry-run: $DRY_RUN"
+  echo "Host: $(uname -n) ($(uname -m)) | User: $(id -un) | Profile: $PROFILE | From-KDE: $FROM_KDE | Dry-run: $DRY_RUN"
 
   backup_state
 
