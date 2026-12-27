@@ -95,8 +95,8 @@ remove_kde() {
   echo "==> Removing KDE Plasma (preserving Aurora hardware, audio, mesa, kernel, boot)"
   local dm
   for dm in plasmalogin.service sddm.service; do
-    if systemctl is-enabled "$dm" >/dev/null 2>&1 || systemctl is-active "$dm" >/dev/null 2>&1; then
-      run sudo systemctl disable "$dm"
+    if systemctl is-enabled "$dm" >/dev/null 2>&1; then
+      run sudo systemctl disable "$dm" || true
     fi
   done
 
