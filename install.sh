@@ -123,14 +123,110 @@ install_tree() {
   done < <(find "$src_root" -type f -print0 | sort -z)
 }
 
+apply_laptop_overrides() {
+  local shell_json="$HOME/.config/omarchy/shell.json"
+  local looknfeel_lua="$HOME/.config/hypr/looknfeel.lua"
+  local input_lua="$HOME/.config/hypr/input.lua"
+
+  if (( DRY_RUN )); then
+    echo "[dry-run][laptop] move omarchy.clock + centerEnd to bar.layout.left in $shell_json"
+    echo "[dry-run][laptop] set column_width = 0.85, gaps_workspaces = 24 in $looknfeel_lua"
+    echo "[dry-run][laptop] set workspace_swipe_distance = 340, scroll_move scale = 1.2 in $input_lua"
+    return
+  fi
+
+  if [[ -f "$shell_json" ]]; then
+    python3 - "$shell_json" <<'PY'
+import json, sys
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+layout = data.setdefault("bar", {}).setdefault("layout", {})
+left = layout.setdefault("left", [])
+center = layout.setdefault("center", [])
+center_end = layout.setdefault("centerEnd", [])
+
+left_ids = {item.get("id") for item in left if isinstance(item, dict)}
+
+new_center = []
+moved = []
+for item in center:
+    if isinstance(item, dict) and item.get("id") == "omarchy.clock":
+        if item.get("id") not in left_ids:
+            moved.append(item)
+            left_ids.add(item.get("id"))
+    else:
+        new_center.append(item)
+
+for item in center_end:
+    item_id = item.get("id") if isinstance(item, dict) else None
+    if item_id is None or item_id not in left_ids:
+        moved.append(item)
+        if item_id is not None:
+            left_ids.add(item_id)
+
+layout["center"] = new_center
+layout["centerEnd"] = []
+layout["left"] = left + moved
+
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PY
+    echo "applied laptop override: $shell_json"
+  fi
+
+  if [[ -f "$looknfeel_lua" ]]; then
+    python3 - "$looknfeel_lua" <<'PY'
+import re, sys
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    text = f.read()
+
+text = re.sub(r'(\bgaps_workspaces\s*=\s*)[0-9.]+', r'\g<1>24', text)
+text = re.sub(r'(\bcolumn_width\s*=\s*)[0-9.]+', r'\g<1>0.85', text)
+
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+    echo "applied laptop override: $looknfeel_lua"
+  fi
+
+  if [[ -f "$input_lua" ]]; then
+    python3 - "$input_lua" <<'PY'
+import re, sys
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    text = f.read()
+
+text = re.sub(r'(\bworkspace_swipe_distance\s*=\s*)[0-9.]+', r'\g<1>340', text)
+text = re.sub(r'(action\s*=\s*"scroll_move"\s*,\s*scale\s*=\s*)[0-9.]+', r'\g<1>1.2', text)
+
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+    echo "applied laptop override: $input_lua"
+  fi
+}
+
 install_tree "$REPO_DIR/config" "$HOME/.config"
 install_tree "$REPO_DIR/local" "$HOME/.local"
 install_tree "$REPO_DIR/home" "$HOME"
 
+if [[ "$PROFILE" == "laptop" ]]; then
+  apply_laptop_overrides
+fi
+
 if (( BUILD_PLUGINS )); then
   plugin_dir="$HOME/.local/src/hypr-workspace-clip"
   if [[ -f "$plugin_dir/Makefile" ]]; then
-    if (( DRY_RUN )); then
+    if [[ "$(uname -m)" != "x86_64" ]]; then
+      echo "skip: hypr-workspace-clip (Hyprland CFunctionHook requires x86_64; host is $(uname -m))"
+    elif (( DRY_RUN )); then
       echo "[dry-run] make -C $plugin_dir install"
     elif command -v pkg-config >/dev/null 2>&1 && pkg-config --exists hyprland 2>/dev/null; then
       echo "Building hypr-workspace-clip plugin..."
