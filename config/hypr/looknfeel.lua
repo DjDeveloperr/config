@@ -184,13 +184,13 @@ hl.config({
 })
 
 -- Retina-style 2x supersampled fractional scaling (requires DjDeveloperr/hyprland-enhancements).
--- Guarded with pcall so stock Omarchy Hyprland loads cleanly without config errors.
-pcall(function()
+-- Guard with hl.get_config so stock Omarchy Hyprland loads cleanly without parse errors.
+if hl.get_config("render.supersample_2x") ~= nil then
   hl.config({
     render = {
       supersample_2x = 1,
       supersample_filter = 0,
     },
   })
-end)
+end
 
