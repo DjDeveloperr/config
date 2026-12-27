@@ -16,6 +16,7 @@ PROFILE="auto"
 WITH_COMPANIONS=0
 WITH_HYPRLAND_ENHANCEMENTS=0
 LIBGLASS_BUILT=0
+SPOTLIGHT_BUILT=0
 HYPRLAND_ENHANCEMENTS_BUILT=0
 COMPANION_LIST="libglass,clearstem,kineticd,spotlight,omasnap"
 OMARCHY_AURORA_DIR="${HOME}/.local/src/omarchy-aurora"
@@ -257,6 +258,45 @@ install_libglass_plugin() {
   fi
 }
 
+install_spotlight_rs() {
+  if (( SPOTLIGHT_BUILT )); then
+    return
+  fi
+  local dir="${HOME}/.local/src/spotlight-rs"
+  echo "==> Building DjDeveloperr/spotlight-rs (Cmd+Space GPU launcher)"
+  run mkdir -p "$(dirname "$dir")" "${HOME}/.local/bin"
+  if [[ ! -d "$dir/.git" ]]; then
+    run git clone --depth 1 https://github.com/DjDeveloperr/spotlight-rs.git "$dir"
+  else
+    run git -C "$dir" pull --ff-only || true
+  fi
+
+  if (( DRY_RUN )); then
+    echo "[dry-run] cargo build --release in $dir && install -Dm755 target/release/spotlight ~/.local/bin/spotlight"
+    return
+  fi
+
+  if ! command -v cargo >/dev/null 2>&1; then
+    run sudo pacman -S --needed --noconfirm rust || true
+  fi
+
+  if [[ -f "$dir/Cargo.toml" ]] && command -v cargo >/dev/null 2>&1; then
+    if (cd "$dir" && cargo build --release); then
+      local bin=""
+      bin="$(find "$dir/target/release" -maxdepth 1 -type f -executable \( -name spotlight -o -name spotlight-rs \) | head -n1)"
+      if [[ -n "$bin" ]]; then
+        install -Dm755 "$bin" "${HOME}/.local/bin/spotlight"
+        SPOTLIGHT_BUILT=1
+        systemctl --user enable --now spotlight.service 2>/dev/null || true
+      fi
+    else
+      echo "    warn: spotlight-rs build failed (continuing)" >&2
+    fi
+  else
+    echo "    warn: skipping spotlight-rs build (cargo not found)" >&2
+  fi
+}
+
 install_hyprland_enhancements() {
   if (( HYPRLAND_ENHANCEMENTS_BUILT )); then
     return
@@ -305,7 +345,7 @@ install_hyprland_enhancements() {
 
   local applied_patches=()
   local p
-  for p in 0002-hyprland-supersample-2x-hw-and-dcp-gpu.patch 0003-hyprland-macos-gesture-physics.patch; do
+  for p in 0002-hyprland-supersample-2x-hw-and-dcp-gpu.patch 0003-hyprland-macos-gesture-physics.patch 0004-hyprland-workspace-swipe-clip.patch; do
     if [[ -f "$patch_dir/$p" ]]; then
       cp -p "$patch_dir/$p" "$pkg_dir/$p"
       applied_patches+=("$p")
@@ -383,7 +423,13 @@ install_companions() {
         ;;
       clearstem) repo="https://github.com/aurora-silicon/clearstem.git"; dir="$src_base/clearstem" ;;
       kineticd)  repo="https://github.com/aurora-silicon/kineticd.git"; dir="$src_base/kineticd" ;;
-      spotlight) repo="https://github.com/DjDeveloperr/spotlight-rs.git"; dir="$src_base/spotlight-rs" ;;
+      spotlight)
+        if (( SPOTLIGHT_BUILT )); then
+          continue
+        fi
+        install_spotlight_rs
+        continue
+        ;;
       omasnap)   repo="https://github.com/DjDeveloperr/omasnap.git"; dir="$src_base/omasnap" ;;
       lyra)      repo="https://github.com/DjDeveloperr/lyra.git"; dir="$src_base/lyra" ;;
       dew)       repo="https://github.com/DjDeveloperr/dew.git"; dir="$src_base/dew" ;;
@@ -449,8 +495,9 @@ main() {
   (( DRY_RUN )) && install_args+=(--dry-run)
   "$REPO_DIR/install.sh" "${install_args[@]}"
 
-  # Always build libglass_hypr.so during default bootstrap since foot uses alpha=0.0 + libglass.
+  # Always build libglass_hypr.so and spotlight-rs during default bootstrap.
   install_libglass_plugin
+  install_spotlight_rs
 
   if (( WITH_COMPANIONS )); then
     install_companions
