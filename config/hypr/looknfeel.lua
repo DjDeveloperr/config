@@ -180,8 +180,17 @@ o.window("^(dev\\.djdeveloperr\\.(Cirrus|Dew)|com\\.doublone\\.Orion)(\\.native)
 hl.config({
   render = {
     cm_auto_hdr = 1,
-    supersample_2x = 1,
-    supersample_filter = 0,
   },
 })
+
+-- Retina-style 2x supersampled fractional scaling (requires DjDeveloperr/hyprland-enhancements).
+-- Guarded with pcall so stock Omarchy Hyprland loads cleanly without config errors.
+pcall(function()
+  hl.config({
+    render = {
+      supersample_2x = 1,
+      supersample_filter = 0,
+    },
+  })
+end)
 

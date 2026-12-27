@@ -36,7 +36,15 @@
 -- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only, 3 = fullscreen games/video).
 -- hl.config({ misc = { vrr = 2 } })
 
--- Kept from your earlier monitors.lua, which is saved as monitors.lua.bak.1798266508.
+-- Generic fallback for any new display / laptop internal panel (e.g. MacBook Neo eDP-1).
+hl.monitor({
+  output = "",
+  mode = "preferred",
+  position = "auto",
+  scale = "auto",
+})
+
+-- Primary desktop 4K 240 Hz QD-OLED (only applies when HDMI-A-1 is attached).
 hl.monitor({
   output = "HDMI-A-1",
   mode = "3840x2160@240",
@@ -52,4 +60,7 @@ hl.monitor({
 
 local omarchy_gdk_scale = 1
 hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
+
+-- Optional untracked per-machine monitor override (~/.config/hypr/monitors_local.lua).
+pcall(require, "hypr.monitors_local")
 

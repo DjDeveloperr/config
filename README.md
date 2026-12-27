@@ -45,11 +45,30 @@ The custom compositor engines, font stack, and native apps referenced by these c
 git diff
 ```
 
-### Install onto a machine
+### Fresh machine one-command setup (Arch / Aurora ALARM Apple Silicon)
+
+`bootstrap.sh` handles full desktop provisioning on new installs (including switching an Aurora ALARM Mac from KDE Plasma to Omarchy + Hyprland + Quickshell, verifying the Omarchy signing key against `omarchy-aurora/sources.lock.json`, keeping your existing bootloader, and applying the laptop/Mac profile automatically):
+
+```bash
+git clone https://github.com/DjDeveloperr/config.git ~/config
+cd ~/config
+
+# Preview first
+./bootstrap.sh --from-kde --dry-run
+
+# Remove KDE + install Omarchy / Hyprland / Quickshell + apply config
+./bootstrap.sh --from-kde
+
+# Optional: also clone & build companion repos (libglass, clearstem, kineticd, spotlight-rs, omasnap)
+./bootstrap.sh --from-kde --companions
+```
+
+### Install configs only onto an existing Omarchy machine
 
 ```bash
 ./install.sh --dry-run
-./install.sh
+./install.sh                    # auto-detects desktop vs laptop/Mac profile
+./install.sh --build-plugins    # also builds local/src/hypr-workspace-clip
 ```
 
-Existing target files are backed up with a `.bak.<timestamp>` suffix before being replaced.
+Existing target files are backed up with a `.bak.<timestamp>` suffix before being replaced. Per-machine display overrides can be placed in untracked `~/.config/hypr/monitors_local.lua`.
