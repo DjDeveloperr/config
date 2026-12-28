@@ -29,7 +29,7 @@ Item {
   readonly property int glassPadTop: 28
   readonly property int glassPadBottom: 44
 
-  // Sleek macOS Tahoe Liquid Glass capsule proportions.
+  // Sleek Liquid Glass capsule proportions.
   readonly property int pillHeight: 54
   readonly property int padX: 22
   readonly property int gap: 14
