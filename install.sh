@@ -130,7 +130,7 @@ apply_laptop_overrides() {
 
   if (( DRY_RUN )); then
     echo "[dry-run][laptop] move omarchy.clock + centerEnd to bar.layout.left in $shell_json"
-    echo "[dry-run][laptop] set column_width = 0.9, gaps_workspaces = 24 in $looknfeel_lua"
+    echo "[dry-run][laptop] set column_width = 0.92, gaps_workspaces = 24 in $looknfeel_lua"
     echo "[dry-run][laptop] set workspace_swipe_distance = 340, scroll_move scale = 1.2 in $input_lua"
     return
   fi
@@ -187,7 +187,7 @@ with open(path, "r", encoding="utf-8") as f:
     text = f.read()
 
 text = re.sub(r'(\bgaps_workspaces\s*=\s*)[0-9.]+', r'\g<1>24', text)
-text = re.sub(r'(\bcolumn_width\s*=\s*)[0-9.]+', r'\g<1>0.9', text)
+text = re.sub(r'(\bcolumn_width\s*=\s*)[0-9.]+', r'\g<1>0.92', text)
 
 with open(path, "w", encoding="utf-8") as f:
     f.write(text)
